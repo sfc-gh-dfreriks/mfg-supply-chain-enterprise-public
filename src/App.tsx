@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { FilterProvider, useFilters } from '@/hooks/useFilters';
 import Sidebar, { NAV_ITEMS, type PageId } from '@/components/Sidebar';
 import AskCortex from '@/components/AskCortex';
+import FilterBar from '@/components/FilterBar';
 import AskCortexPage from '@/pages/AskCortexPage';
 import SupplyChainPage from '@/pages/SupplyChainPage';
 import DataSources from '@/pages/DataSources';
@@ -9,11 +10,30 @@ import FieldMapping from '@/pages/FieldMapping';
 import SapMetadata from '@/pages/SapMetadata';
 import Lineage from '@/pages/Lineage';
 import Pipeline3D from '@/pages/Pipeline3D';
+import OntologyModel from '@/ontology/pages/OntologyModel';
+import ScenarioStudio from '@/ontology/pages/ScenarioStudio';
+import RippleMap from '@/ontology/pages/RippleMap';
+import Mitigation from '@/ontology/pages/Mitigation';
+import ExecuteS4 from '@/ontology/pages/ExecuteS4';
+import CortexSense from '@/ontology/pages/CortexSense';
+import SenseDrafts from '@/ontology/pages/SenseDrafts';
+import SenseAsk from '@/ontology/pages/SenseAsk';
+import SnowflakeOntology from '@/ontology/pages/SnowflakeOntology';
+import { ONT_PAGE, type PageId as OntPageId } from '@/ontology/nav';
 import ASK_TOPICS from '@/ask_topics.json';
 import { NATIVE, STATIC, fetchDeliverables, type Deliverable } from '@/lib/api';
 
 // Engine pages are always shown, whatever CONFIG.DELIVERABLES says.
 const ENGINE_PAGES = new Set<string>(['ask-cortex', 'overview', 'data-sources', 'field-mapping', 'sap-metadata', 'lineage', 'pipeline-3d']);
+
+// Ontology & scenarios pages, ported from the Supply Chain Ontology app; they navigate with their own ids (ontology/nav.ts).
+const ONT_COMPONENTS: Record<string, React.FC<any>> = {
+  'ont-model': OntologyModel, 'ont-scenario': ScenarioStudio, 'ont-ripple': RippleMap, 'ont-mitigation': Mitigation,
+  'ont-execute': ExecuteS4, 'ont-sense': CortexSense, 'ont-sense-drafts': SenseDrafts, 'ont-sense-ask': SenseAsk, 'ont-agent': SnowflakeOntology,
+};
+// Read-only builds: the Native App has no write-back or Business Ontology access; the public site has no Sense context.
+const ONT_HIDDEN = new Set<string>(NATIVE ? ['ont-execute', 'ont-sense', 'ont-sense-drafts', 'ont-sense-ask']
+  : STATIC ? ['ont-sense', 'ont-sense-drafts', 'ont-sense-ask'] : []);
 
 // Ask Cortex: per-page topic (server TOPICS in routes/askCortex.ts) + suggested questions.
 const ASK: Record<string, { topic: string; suggestions: string[] }> = ASK_TOPICS.pages;
@@ -29,6 +49,8 @@ const PAGE_COMPONENTS = {
   'sap-metadata': SapMetadata,
   lineage: Lineage,
   'pipeline-3d': Pipeline3D,
+  ...Object.fromEntries(Object.entries(ONT_COMPONENTS).map(([id, C]) => [id, ({ onNavigate }: { onNavigate?: (p: PageId) => void }) =>
+    <C onNavigate={(p: OntPageId) => onNavigate?.((ONT_PAGE[p] ?? p) as PageId)} />])),
 } as unknown as Record<PageId, React.FC<{ onNavigate?: (p: PageId) => void }>>;
 
 function AppShell() {
@@ -36,9 +58,12 @@ function AppShell() {
   const [deliverables, setDeliverables] = useState<Deliverable[]>([]);
   useEffect(() => { fetchDeliverables().then(setDeliverables); }, []);
   // Pages excluded for this landscape (no row, or no table, means included).
-  const excluded = useMemo(() => deliverables
-    .filter((d) => d.kind === 'page' && !d.included && !ENGINE_PAGES.has(d.componentId) && NAV_ITEMS.some((n) => n.id === d.componentId))
-    .map((d) => ({ id: d.componentId as PageId, label: d.label || NAV_ITEMS.find((n) => n.id === d.componentId)!.label, reason: d.reason })), [deliverables]);
+  const excluded = useMemo(() => [
+    ...deliverables
+      .filter((d) => d.kind === 'page' && !d.included && !ENGINE_PAGES.has(d.componentId) && NAV_ITEMS.some((n) => n.id === d.componentId))
+      .map((d) => ({ id: d.componentId as PageId, label: d.label || NAV_ITEMS.find((n) => n.id === d.componentId)!.label, reason: d.reason })),
+    ...NAV_ITEMS.filter((n) => ONT_HIDDEN.has(n.id)).map((n) => ({ id: n.id, label: n.label, reason: 'needs the live Snowflake account' })),
+  ], [deliverables]);
   useEffect(() => { if (excluded.some((e) => e.id === activePage)) setActivePage('overview'); }, [excluded, activePage]);
   const navItem = NAV_ITEMS.find((n) => n.id === activePage)!;
   const Icon = navItem.icon;
@@ -48,9 +73,12 @@ function AppShell() {
     <div className="min-h-screen bg-gray-50">
       <Sidebar activePage={activePage} onNavigate={setActivePage} excluded={excluded} />
       <main className="ml-64 min-h-screen p-6">
-        <div className="mb-6 flex items-center gap-3">
+        {/* pr: the fixed watermark badge sits over the top-right corner of this row */}
+        <div className="mb-6 flex flex-wrap items-center gap-3 pr-[340px]">
           <Icon className="h-6 w-6 text-sf-primary" />
           <h1 className="text-2xl font-bold text-sf-deeper">{navItem.label}</h1>
+          {/* filters apply to the data pages; the ontology, scenario and engine pages ignore them */}
+          {SC_PAGES.includes(activePage) && <div className="ml-auto"><FilterBar /></div>}
         </div>
         {NATIVE && (
           <div className="mb-4 rounded-lg border border-sky-200 bg-sky-50 px-4 py-2 text-xs text-sky-900">

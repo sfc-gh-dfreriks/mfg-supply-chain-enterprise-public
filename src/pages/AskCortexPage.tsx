@@ -12,7 +12,7 @@ export default function AskCortexPage() {
           <Sparkles className="h-4 w-4" /> Cortex supply chain analysis
         </div>
         <p className="mt-1 text-sm text-gray-600">
-          Ask a question across demand and S&OP, MRP and capacity, inventory, production and assets, suppliers and quality, fulfillment, freight and cost. Cortex answers from live facts in the gold marts.</p>
+          Ask a question across demand and S&OP, MRP and capacity, inventory, production and assets, suppliers and quality, fulfillment, freight and cost. Cortex answers from live facts in the consumption-layer marts.</p>
       </div>
       <AskCortex topic="general" label="Analyse supply chain performance" suggestions={SUGGESTIONS} />
     </div>

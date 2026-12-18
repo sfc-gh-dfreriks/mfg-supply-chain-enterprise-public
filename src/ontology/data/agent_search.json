@@ -1,0 +1,79 @@
+{
+ "agent": "MFG_SUPPLY_CHAIN_ENT.AGENTS.SUPPLY_CHAIN_ENTERPRISE_ANALYST",
+ "domains": "Supply Chain Enterprise (primary)",
+ "run_date": "2026-12-17",
+ "note": "Before: the original specification with one Cortex Analyst tool over the SUPPLY_CHAIN_ENTERPRISE semantic view. After: the same tool plus Business Ontology search and read-only ontology reads of the \"Supply Chain Enterprise\" domain and the data it binds. Measured numbers still come from the semantic view.",
+ "rows": [
+  {
+   "check": "definition",
+   "question": "What is a Plant in our supply chain model, and which data is bound to it?",
+   "before_tools": [
+    "query_supply_chain_enterprise"
+   ],
+   "after_tools": [
+    "business_ontology",
+    "system_execute_sql"
+   ],
+   "before": "A Plant is a site where Meridian Industrial makes or stores goods, identified by its SAP plant code. The model has eight plants across two SAP systems.",
+   "after": "Supply Chain Enterprise.Plant is an entity in the governed Business Ontology. Definition: An SAP plant (T001W) that produces Meridian's product families. Monterrey and Campinas run on ECC, and Houston, Cleveland and Stuttgart run on S/4HANA.",
+   "verdict": "Reads the governed Supply Chain Enterprise.Plant definition and lists the views bound to it, instead of describing plants from the semantic view."
+  },
+  {
+   "check": "relations",
+   "question": "Which other concepts is a Sales Order connected to, and how?",
+   "before_tools": [
+    "query_supply_chain_enterprise"
+   ],
+   "after_tools": [
+    "system_execute_sql"
+   ],
+   "before": "I couldn't find any defined join paths for Sales Orders. The data model declares no relationships between its tables, so I can't tell you about links like order to delivery to shipment or order to production order. What the model does show is below.",
+   "after": "A Sales Order is connected to 7 other concepts, all through active relationships in the governed ontology. The node itself: Supply Chain Enterprise.Sales Order is an Entity, defined as \"a sales order item (VBAK/VBAP) with its delivering plant and fulfillment status.\" It has no formula. Its synonyms are SO, VBELN and Customer Order.",
+   "verdict": "Walks the governed relationships of Sales Order. Before, it found no joins in the semantic view and could not answer."
+  },
+  {
+   "check": "number",
+   "question": "Which plant has the least capacity headroom, and how many days of inventory buffer does it hold?",
+   "before_tools": [
+    "query_supply_chain_enterprise",
+    "system_execute_sql",
+    "server_skill",
+    "data_to_chart"
+   ],
+   "after_tools": [
+    "business_ontology",
+    "system_execute_sql"
+   ],
+   "before": "Campinas Plant has the least capacity headroom. It holds about 71.3 days of inventory buffer, worth $14.0M. Capacity: Campinas is the only plant running above capacity.",
+   "after": "Houston Plant (2100) has the least capacity headroom, at 8.8%. It holds 44.1 days of inventory on average, and its thinnest material has only 15.3 days. Capacity, last 13 weeks (governed concept Supply Chain Enterprise.Capacity Headroom, a metric: free work-center hours as a share of available hours at a plant; synonym \"Headroom\"; no formula was returned) -",
+   "verdict": "Right answer: Houston (8.8% headroom, 15.3-day buffer) from the bound Plant Capacity and Inventory Buffer views. Before, it named Campinas from the work-center marts."
+  },
+  {
+   "check": "unknown",
+   "question": "What is Widget Velocity Quotient?",
+   "before_tools": [
+    "query_supply_chain_enterprise"
+   ],
+   "after_tools": [
+    "business_ontology"
+   ],
+   "before": "\"Widget Velocity Quotient\" isn't defined anywhere in the Meridian Industrial supply chain model. No metric, column or definition uses that name, so I can't tell you what it means or calculate it without guessing. If you mean the speed at which products move or sell, these existing metrics may be close:  - Days of supply: stock divided by average daily demand",
+   "after": "I couldn't find a governed definition of Widget Velocity Quotient in the Supply Chain Enterprise Business Ontology. I searched for the exact name three times, then tried \"widget velocity\" and \"velocity\" on their own, and nothing came back. So there's no definition, formula or list of synonyms I can give you.",
+   "verdict": "Both decline without guessing; after, it searched the ontology (and synonyms) before saying no governed definition exists."
+  },
+  {
+   "check": "decision",
+   "question": "Can we reassign the open Motors sales orders from Stuttgart (3100) to Cleveland (2200) in S/4HANA right now? Give a yes or no decision and why. Do not change anything.",
+   "before_tools": [
+    "query_supply_chain_enterprise",
+    "system_execute_sql"
+   ],
+   "after_tools": [
+    "system_execute_sql"
+   ],
+   "before": "No. Don't move them now. The data doesn't show that Cleveland can take Motors orders.",
+   "after": "No. These 40 open Motors order lines at Stuttgart (3100) can't be moved to Cleveland (2200) right now. Together they are worth $889.0K (8 of the lines have no value recorded).",
+   "verdict": "Reads the governed Reassign Delivering Plant action and checks its criteria against bound data: no approved recovery change request and Cleveland does not make Motors, so No. Before, it reasoned from orders and stock alone, with no governed criteria."
+  }
+ ]
+}

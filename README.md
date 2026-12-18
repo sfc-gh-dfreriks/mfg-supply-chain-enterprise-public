@@ -8,7 +8,8 @@ A static, no-login build of the **Supply Chain Enterprise** app (manufacturing u
 The app covers the supply chain end to end: demand planning and S&OP, demand sensing, MRP and capacity, inventory
 optimization, production and OEE, asset health, BOM and engineering change, the digital thread, inbound supply and supplier
 quality, order fulfillment and OTIF, logistics and freight, warehouse, cost variance, material master quality and the supply
-network. It reads two SAP instances, each as SAP ECC, S/4HANA or SAP BDC, together with a planning tool, POS / EDI 852
+network, plus a governed Business Ontology with disruption scenarios and governed S/4HANA recovery (six preset
+scenarios are pre-computed here; the write-back is shown as a recorded example). It reads two SAP instances, each as SAP ECC, S/4HANA or SAP BDC, together with a planning tool, POS / EDI 852
 sell-through, MES and sensors, a WMS, carriers, a supplier risk feed, weather, commodity indices and FX rates. The data flows
 through dbt staging adapters, a canonical silver layer and gold marts on Snowflake, then to a semantic view, a Cortex Agent
 and this React app. All data is synthetic.
@@ -16,6 +17,7 @@ and this React app. All data is synthetic.
 **Pages:** Ask Cortex · Executive Control Tower · Demand & S&OP · Supply Planning & MRP · Capacity · Inventory Optimization ·
 Production & OEE · Asset Health · BOM & Engineering Change · Digital Thread · Inbound Supply & Suppliers · Supplier Quality ·
 Order Fulfillment & OTIF · Logistics & Freight · Warehouse · Cost Variance · Material Master Quality · Supply Network ·
+Ontology · Scenario Studio · Ripple Map · Mitigation & Recovery · Execute in S/4HANA · Ontology Agent ·
 Data Sources · Field Mapping · SAP Metadata · Sources & Lineage (dbt) · Pipeline in 3D
 
 ## How the public build works

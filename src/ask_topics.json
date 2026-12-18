@@ -121,6 +121,19 @@
       "suggestions": [
         "Which sources feed this app and what does SAP BDC not supply?"
       ]
+    },
+    "ont-model": {
+      "topic": "ontology",
+      "suggestions": [
+        "Which concepts are bound to the scenario network, and which have no data bound yet?",
+        "Which recovery actions does the ontology govern, and what must be true before each can run?"
+      ]
+    },
+    "ont-agent": {
+      "topic": "ontology",
+      "suggestions": [
+        "What does the governed ontology add to the analyst's answers?"
+      ]
     }
   },
   "askCortexPage": {
